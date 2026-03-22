@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Abhijith | Unity Game Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* =====================================================
+   PIXEL / 2D PLATFORMER PORTFOLIO — ABHIJITH (WORTEX)
+   Design: 16-bit JRPG meets modern platformer UI
+   Color: warm pixel sunset palette — amber, sky, grass
+   ===================================================== */
+
+:root{
+  /* Palette — Super Mario / Shovel Knight vibes */
+  --sky:      #1a1a2e;
+  --sky2:     #16213e;
+  --ground:   #0f3460;
+  --grass:    #e94560;
+  --pixel:    #f5a623;
+  --coin:     #ffd700;
+  --white:    #f0f0f0;
+  --dim:      #8892b0;
+  --card-bg:  #0d2137;
+  --card-bdr: #1e4976;
+  --green:    #39d353;
+  --pink:     #e94560;
+  --blue:     #4fc3f7;
+
+  --ff-pixel: 'Press Start 2P', monospace;
+  --ff-body:  'Nunito', sans-serif;
+
+  /* Pixel shadow — classic 8-bit drop shadow */
+  --px-shadow: 3px 3px 0 #000;
+  --px-shadow-col: 3px 3px 0 var(--pixel);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{
+  font-family:var(--ff-body);
+  background:var(--sky);
+  color:var(--white);
+  overflow-x:hidden;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect x='8' y='0' width='4' height='4' fill='%23f5a623'/%3E%3Crect x='4' y='4' width='12' height='4' fill='%23f5a623'/%3E%3Crect x='0' y='8' width='20' height='4' fill='%23f5a623'/%3E%3Crect x='4' y='12' width='12' height='4' fill='%23f5a623'/%3E%3Crect x='8' y='16' width='4' height='4' fill='%23f5a623'/%3E%3C/svg%3E") 10 10, crosshair;
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--sky)}
+::-webkit-scrollbar-thumb{background:var(--pixel);image-rendering:pixelated}
+::selection{background:var(--pixel);color:#000}
+
+/* ─── PIXEL RENDERING ─── */
+.pixelart{image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* ─── SCANLINES overlay ─── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);
+  pointer-events:none;z-index:9999;
+}
+
+/* ─── PIXEL BUTTON style ─── */
+.px-btn{
+  display:inline-block;
+  font-family:var(--ff-pixel);
+  font-size:.5rem;
+  padding:.75rem 1.5rem;
+  background:var(--pixel);
+  color:#000;
+  border:none;
+  box-shadow:4px 4px 0 #7a5200, inset -2px -2px 0 rgba(0,0,0,.3);
+  letter-spacing:.05em;
+  transition:transform .1s,box-shadow .1s;
+  position:relative;
+  cursor:pointer;
+}
+.px-btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #7a5200}
+.px-btn:active{transform:translate(4px,4px);box-shadow:none}
+.px-btn.blue{background:var(--blue);box-shadow:4px 4px 0 #1a5a7a, inset -2px -2px 0 rgba(0,0,0,.3)}
+.px-btn.blue:hover{box-shadow:2px 2px 0 #1a5a7a}
+.px-btn.green{background:var(--green);box-shadow:4px 4px 0 #1a6b30, inset -2px -2px 0 rgba(0,0,0,.3)}
+.px-btn.green:hover{box-shadow:2px 2px 0 #1a6b30}
+.px-btn.pink{background:var(--pink);box-shadow:4px 4px 0 #8b0f2e, inset -2px -2px 0 rgba(0,0,0,.3)}
+.px-btn.pink:hover{box-shadow:2px 2px 0 #8b0f2e; color:#fff}
+
+/* ─── PIXEL PANEL / CARD ─── */
+.px-panel{
+  background:var(--card-bg);
+  border:3px solid var(--card-bdr);
+  box-shadow:4px 4px 0 #000;
+  position:relative;
+}
+
+/* ─── COIN BOUNCE ─── */
+@keyframes coinBounce{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-8px) rotate(180deg)}
+}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes walkCycle{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(2px) translateY(-1px)}
+  75%{transform:translateX(-2px) translateY(-1px)}
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-3px)}
+  75%{transform:translateX(3px)}
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes scrollGround{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes starTwinkle{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes levelUp{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-60px) scale(1.5)}
+}
+@keyframes barFill{from{width:0}to{width:var(--w)}}
+@keyframes runRight{
+  0%{background-position:0 0}
+  100%{background-position:-240px 0}
+}
+@keyframes cloudDrift{
+  from{transform:translateX(0)}
+  to{transform:translateX(-100vw)}
+}
+
+/* ═══════════════════════════════════════════
+   LOADING SCREEN — GAME BOOT
+═══════════════════════════════════════════ */
+#loader{
+  position:fixed;inset:0;
+  background:#000;
+  z-index:10000;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:1.5rem;
+  transition:opacity .5s;
+}
+#loader.done{opacity:0;pointer-events:none}
+.loader-logo{
+  font-family:var(--ff-pixel);
+  font-size:clamp(1rem,3vw,1.8rem);
+  color:var(--pixel);
+  text-shadow:var(--px-shadow);
+  animation:blink 1s step-end infinite;
+  text-align:center;line-height:2;
+}
+.loader-bar-wrap{
+  width:280px;height:24px;
+  border:3px solid var(--white);
+  background:#111;
+  box-shadow:4px 4px 0 #555;
+  position:relative;overflow:hidden;
+}
+.loader-bar{
+  height:100%;width:0;
+  background:repeating-linear-gradient(90deg,var(--pixel) 0,var(--pixel) 16px,var(--coin) 16px,var(--coin) 20px);
+  transition:width .15s;
+}
+.loader-pct{
+  font-family:var(--ff-pixel);font-size:.55rem;
+  color:var(--dim);letter-spacing:.1em;margin-top:.5rem;
+}
+.loader-tip{
+  font-family:var(--ff-pixel);font-size:.45rem;
+  color:#555;letter-spacing:.05em;text-align:center;
+  max-width:300px;line-height:2;
+}
+
+/* ═══════════════════════════════════════════
+   NAV — HUD TOP BAR
+═══════════════════════════════════════════ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:#000;
+  border-bottom:3px solid var(--pixel);
+  padding:0 1.5rem;
+  height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 3px 0 var(--pixel);
+}
+.nav-logo{
+  font-family:var(--ff-pixel);font-size:.7rem;
+  color:var(--pixel);text-shadow:var(--px-shadow-col);
+  display:flex;align-items:center;gap:.5rem;
+}
+.nav-logo-sprite{
+  width:16px;height:16px;
+  display:inline-block;
+  background:var(--pixel);
+  clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%);
+  animation:coinBounce 1s infinite;
+}
+.nav-links{
+  display:flex;gap:1.5rem;align-items:center;list-style:none;
+}
+.nav-link{
+  font-family:var(--ff-pixel);font-size:.45rem;
+  letter-spacing:.05em;color:var(--dim);
+  transition:color .2s;
+  position:relative;
+  padding:.3rem;
+}
+.nav-link::before{content:'▶ ';color:var(--pixel);opacity:0;font-size:.5em;transition:opacity .2s}
+.nav-link:hover,.nav-link.active{color:var(--white)}
+.nav-link:hover::before,.nav-link.active::before{opacity:1}
+.nav-lives{
+  display:flex;gap:.4rem;align-items:center;
+  font-family:var(--ff-pixel);font-size:.45rem;color:var(--pink);
+}
+.nav-life{font-size:.8rem}
+.nav-toggle{display:none;flex-direction:column;gap:4px;padding:4px;background:none;border:2px solid var(--pixel)}
+.nav-toggle span{display:block;width:20px;height:2px;background:var(--pixel)}
+.nav-toggle.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.nav-toggle.open span:nth-child(2){opacity:0}
+.nav-toggle.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+/* ═══════════════════════════════════════════
+   HERO — PLATFORMER SCENE
+═══════════════════════════════════════════ */
+.hero{
+  min-height:100vh;
+  padding-top:56px;
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#0d0d2b 0%,#1a1a3e 40%,#0f2744 70%,#0a1628 100%);
+}
+
+/* Star field */
+.stars{position:absolute;inset:0;pointer-events:none}
+.star{
+  position:absolute;border-radius:50%;
+  background:#fff;
+  animation:starTwinkle var(--dur,2s) infinite var(--delay,0s);
+}
+
+/* Mountains (pixel style) */
+.mountains{
+  position:absolute;bottom:160px;left:0;right:0;
+  height:200px;pointer-events:none;
+}
+.mountain-svg{width:100%;height:100%}
+
+/* Scrolling ground layer */
+.ground-strip{
+  position:absolute;bottom:0;left:0;right:0;
+  height:160px;
+}
+.ground-grass{
+  position:absolute;bottom:80px;left:0;
+  width:200%;height:80px;
+  display:flex;
+  animation:scrollGround 8s linear infinite;
+}
+.ground-grass-tile{
+  width:32px;height:80px;flex-shrink:0;
+  background:repeating-linear-gradient(
+    180deg,
+    #2d6a4f 0,#2d6a4f 8px,
+    #1b4332 8px,#1b4332 16px,
+    #1b4332 16px,#1b4332 24px
+  );
+  border-top:4px solid #40916c;
+}
+.ground-dirt{
+  position:absolute;bottom:0;left:0;right:0;
+  height:84px;
+  background:repeating-linear-gradient(
+    180deg,
+    #6b3a2a 0,#6b3a2a 16px,
+    #5a2f22 16px,#5a2f22 32px
+  );
+  border-top:4px solid #8b4a3a;
+}
+
+/* Floating platforms */
+.platforms{position:absolute;bottom:160px;left:0;right:0;pointer-events:none}
+.platform{
+  position:absolute;
+  height:20px;
+  background:repeating-linear-gradient(
+    90deg,
+    #8b6914 0,#8b6914 32px,
+    #a07820 32px,#a07820 33px
+  );
+  border-top:4px solid #ffd700;
+  border-bottom:4px solid #5a4010;
+  animation:float 3s ease-in-out infinite;
+}
+
+/* Character sprite */
+.hero-char{
+  position:absolute;
+  bottom:240px;
+  left:10%;
+  z-index:10;
+}
+.sprite-char{
+  width:48px;height:64px;
+  position:relative;
+  animation:float 2s ease-in-out infinite;
+  image-rendering:pixelated;
+}
+/* CSS pixel art character */
+.sprite-char::before{
+  content:'';
+  position:absolute;
+  width:32px;height:32px;
+  top:0;left:8px;
+  background:var(--pixel);
+  border:2px solid #000;
+  box-shadow:
+    /* eyes */
+    8px 8px 0 0 #000,
+    16px 8px 0 0 #000,
+    /* mouth */
+    8px 20px 0 0 #000,
+    12px 20px 0 0 #000,
+    16px 20px 0 0 #000;
+}
+.sprite-char::after{
+  content:'';
+  position:absolute;
+  width:32px;height:28px;
+  bottom:0;left:8px;
+  background:#2563eb;
+  border:2px solid #000;
+  border-top:none;
+  box-shadow:
+    -8px 4px 0 0 var(--pixel), /* left arm */
+    24px 4px 0 0 var(--pixel); /* right arm */
+}
+
+/* Speech bubble */
+.speech-bubble{
+  position:absolute;
+  bottom:calc(100% + 16px);
+  left:50%;
+  transform:translateX(-20%);
+  background:#fff;
+  color:#000;
+  padding:.5rem .75rem;
+  border:3px solid #000;
+  box-shadow:3px 3px 0 #000;
+  white-space:nowrap;
+  font-family:var(--ff-pixel);
+  font-size:.4rem;
+  line-height:1.8;
+  min-width:180px;
+}
+.speech-bubble::after{
+  content:'';
+  position:absolute;
+  bottom:-14px;left:24px;
+  width:12px;height:12px;
+  background:#fff;
+  border-right:3px solid #000;
+  border-bottom:3px solid #000;
+  transform:rotate(45deg);
+}
+/* Blinking cursor in speech bubble */
+.type-cursor{animation:blink .5s step-end infinite;color:var(--pixel)}
+
+/* Hero content — to the right of the character */
+.hero-content{
+  position:relative;z-index:5;
+  padding:5rem 5% 2rem;
+  display:flex;flex-direction:column;
+  align-items:flex-end;
+  text-align:right;
+  flex:1;
+}
+.hero-label{
+  font-family:var(--ff-pixel);font-size:.5rem;
+  color:var(--coin);background:#000;
+  padding:.3rem .7rem;border:2px solid var(--coin);
+  box-shadow:3px 3px 0 #7a5200;
+  margin-bottom:1rem;letter-spacing:.1em;
+}
+.hero-name{
+  font-family:var(--ff-pixel);
+  font-size:clamp(1.4rem,4vw,3rem);
+  color:#fff;
+  text-shadow:4px 4px 0 var(--pixel),8px 8px 0 rgba(0,0,0,.5);
+  line-height:1.4;margin-bottom:.5rem;
+}
+.hero-name span{color:var(--pixel)}
+.hero-title{
+  font-family:var(--ff-pixel);
+  font-size:clamp(.5rem,1.5vw,.75rem);
+  color:var(--blue);
+  text-shadow:2px 2px 0 #000;
+  margin-bottom:1.5rem;
+  min-height:1.5em;
+}
+.hero-tagline{
+  font-family:var(--ff-pixel);font-size:.5rem;
+  color:var(--dim);line-height:2;
+  margin-bottom:2rem;
+}
+.hero-btns{display:flex;gap:1rem;justify-content:flex-end;flex-wrap:wrap}
+
+/* Coins row */
+.coin-row{
+  position:absolute;bottom:200px;left:25%;
+  display:flex;gap:8px;z-index:5;pointer-events:none;
+}
+.coin{
+  width:20px;height:20px;
+  background:var(--coin);
+  border:2px solid #7a5200;
+  border-radius:50%;
+  animation:coinBounce 1s infinite;
+  box-shadow:2px 2px 0 #000;
+  font-size:.6rem;text-align:center;line-height:16px;
+}
+.coin:nth-child(2){animation-delay:.15s}
+.coin:nth-child(3){animation-delay:.3s}
+.coin:nth-child(4){animation-delay:.45s}
+.coin:nth-child(5){animation-delay:.6s}
+
+/* Clouds */
+.cloud{
+  position:absolute;
+  background:#2a3a5a;
+  border-radius:0;
+  pointer-events:none;
+}
+
+/* Score / lives HUD in hero */
+.hero-hud{
+  position:absolute;top:70px;left:1.5rem;
+  font-family:var(--ff-pixel);font-size:.5rem;
+  color:var(--white);line-height:2.4;
+  text-shadow:2px 2px 0 #000;
+}
+.hud-score{color:var(--coin)}
+.hud-world{color:var(--blue)}
+.hud-time{color:var(--green)}
+
+
+/* ═══════════════════════════════════════════
+   SECTION COMMONS
+═══════════════════════════════════════════ */
+.section{padding:5rem 0;position:relative}
+.container{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+
+/* Section divider — pixel ground */
+.section-divider{
+  width:100%;height:32px;overflow:hidden;
+  position:relative;flex-shrink:0;
+}
+.section-divider::before{
+  content:'';display:block;width:100%;height:100%;
+  background:repeating-linear-gradient(90deg,#40916c 0,#40916c 32px,#2d6a4f 32px,#2d6a4f 64px);
+  border-bottom:4px solid #1b4332;
+}
+
+.section-tag{
+  display:inline-block;
+  font-family:var(--ff-pixel);font-size:.45rem;
+  background:var(--pixel);color:#000;
+  padding:.3rem .75rem;
+  box-shadow:3px 3px 0 #7a5200;
+  margin-bottom:1.5rem;letter-spacing:.05em;
+}
+
+.section-title{
+  font-family:var(--ff-pixel);
+  font-size:clamp(1rem,2.5vw,1.5rem);
+  color:var(--white);
+  text-shadow:3px 3px 0 #000;
+  margin-bottom:.5rem;line-height:1.6;
+}
+.section-title span{color:var(--pixel)}
+
+.section-sub{
+  font-size:1rem;color:var(--dim);
+  margin-bottom:3rem;
+  font-weight:600;
+  border-left:3px solid var(--pixel);
+  padding-left:.75rem;
+}
+
+/* Reveal on scroll */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.reveal.on{opacity:1;transform:none}
+.reveal.d1{transition-delay:.1s}
+.reveal.d2{transition-delay:.2s}
+.reveal.d3{transition-delay:.3s}
+
+/* ═══════════════════════════════════════════
+   ABOUT — RPG STATS SCREEN
+═══════════════════════════════════════════ */
+.about{
+  background:linear-gradient(180deg,#0a1628 0%,#0d2137 100%);
+  border-top:4px solid var(--pixel);
+}
+.about-grid{display:grid;grid-template-columns:auto 1fr;gap:3rem;align-items:start}
+
+/* Character card — RPG style */
+.char-card{
+  width:220px;
+  background:#000;
+  border:4px solid var(--pixel);
+  box-shadow:6px 6px 0 #7a5200;
+  padding:0;overflow:hidden;flex-shrink:0;
+}
+.char-card-header{
+  background:var(--pixel);padding:.5rem;
+  font-family:var(--ff-pixel);font-size:.45rem;
+  color:#000;text-align:center;letter-spacing:.1em;
+}
+.char-sprite-area{
+  padding:1.5rem;
+  display:flex;flex-direction:column;align-items:center;gap:1rem;
+  background:repeating-linear-gradient(45deg,#0d1b2a,#0d1b2a 4px,#111 4px,#111 8px);
+}
+/* Big pixel character portrait */
+.char-portrait{
+  width:80px;height:80px;
+  background:var(--pixel);
+  border:3px solid #000;
+  position:relative;
+  image-rendering:pixelated;
+  box-shadow:4px 4px 0 #000;
+  flex-shrink:0;
+}
+.char-portrait::before{
+  content:'A';
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-pixel);font-size:1.8rem;color:#000;
+  text-shadow:none;
+}
+.char-name-plate{
+  font-family:var(--ff-pixel);font-size:.55rem;
+  color:var(--coin);text-shadow:2px 2px 0 #000;
+  text-align:center;
+}
+.char-class{
+  font-family:var(--ff-pixel);font-size:.4rem;
+  color:var(--blue);text-align:center;line-height:1.8;
+}
+.char-stats{width:100%;padding:0 .5rem}
+.stat-row{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:.3rem 0;
+  border-bottom:1px solid #1a2a3a;
+  font-family:var(--ff-pixel);font-size:.38rem;
+}
+.stat-row:last-child{border-bottom:none}
+.stat-label{color:var(--dim);letter-spacing:.05em}
+.stat-val{color:var(--coin);text-shadow:1px 1px 0 #000}
+.char-card-footer{
+  background:#0a1220;
+  border-top:2px solid var(--pixel);
+  padding:.5rem;
+  font-family:var(--ff-pixel);font-size:.35rem;
+  color:var(--green);
+  text-align:center;letter-spacing:.05em;
+  animation:blink 1.5s step-end infinite;
+}
+
+.about-text{}
+.about-text .section-title{margin-bottom:1.5rem}
+.about-desc{
+  font-size:1rem;color:var(--dim);line-height:1.8;
+  margin-bottom:1rem;font-weight:600;
+}
+.about-desc strong{color:var(--pixel)}
+.about-badges{
+  display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem;
+}
+.badge{
+  font-family:var(--ff-pixel);font-size:.4rem;
+  padding:.4rem .8rem;
+  background:#000;border:2px solid;
+  box-shadow:3px 3px 0 #000;
+  letter-spacing:.05em;
+}
+.badge.gold{border-color:var(--coin);color:var(--coin)}
+.badge.blue{border-color:var(--blue);color:var(--blue)}
+.badge.green{border-color:var(--green);color:var(--green)}
+.badge.pink{border-color:var(--pink);color:var(--pink)}
+
+/* ═══════════════════════════════════════════
+   SKILLS — SKILL TREE / ABILITY BAR
+═══════════════════════════════════════════ */
+.skills{
+  background:#070d1a;
+  border-top:4px solid #1e4976;border-bottom:4px solid #1e4976;
+}
+.skills-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:1.5rem;
+}
+.skill-block{
+  background:#0d1b2a;
+  border:3px solid #1e4976;
+  box-shadow:4px 4px 0 #000;
+  padding:1.5rem;
+  transition:border-color .2s;
+}
+.skill-block:hover{border-color:var(--pixel)}
+.skill-block-title{
+  font-family:var(--ff-pixel);font-size:.55rem;
+  color:var(--pixel);margin-bottom:1.25rem;
+  letter-spacing:.05em;
+  display:flex;align-items:center;gap:.5rem;
+}
+.skill-icon{font-size:1rem}
+.skill-list{display:flex;flex-direction:column;gap:.9rem}
+.skill-item{}
+.skill-top{
+  display:flex;justify-content:space-between;
+  font-family:var(--ff-pixel);font-size:.38rem;
+  margin-bottom:.35rem;
+  color:var(--white);
+}
+.skill-pts{color:var(--coin)}
+.skill-bar{
+  height:12px;
+  background:#000;
+  border:2px solid #1e4976;
+  position:relative;overflow:hidden;
+}
+.skill-fill{
+  height:100%;width:0;
+  background:repeating-linear-gradient(90deg,var(--pixel) 0,var(--pixel) 8px,var(--coin) 8px,var(--coin) 10px);
+  transition:width 1.2s cubic-bezier(.16,1,.3,1);
+  position:relative;
+}
+.skill-fill::after{
+  content:'';
+  position:absolute;right:0;top:0;bottom:0;
+  width:3px;background:#fff;opacity:.6;
+}
+.skill-fill.on{width:var(--w)}
+
+/* Pill tags */
+.skill-pills{display:flex;flex-wrap:wrap;gap:.5rem}
+.skill-pill{
+  font-family:var(--ff-pixel);font-size:.35rem;
+  padding:.3rem .6rem;
+  background:#000;border:2px solid #1e4976;
+  color:var(--dim);
+  transition:all .2s;cursor:default;
+}
+.skill-pill:hover{border-color:var(--green);color:var(--green)}
+
+/* ═══════════════════════════════════════════
+   PROJECTS — GAME SELECT SCREEN
+═══════════════════════════════════════════ */
+.projects{
+  background:linear-gradient(180deg,#070d1a 0%,#0a1220 100%);
+}
+.project-filters{
+  display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:2rem;
+}
+.filter-btn{
+  font-family:var(--ff-pixel);font-size:.4rem;
+  padding:.4rem 1rem;letter-spacing:.05em;
+  background:#000;border:2px solid #1e4976;color:var(--dim);
+  transition:all .2s;box-shadow:3px 3px 0 #000;
+}
+.filter-btn:hover,.filter-btn.active{
+  border-color:var(--pixel);color:var(--pixel);
+  box-shadow:3px 3px 0 #7a5200;
+}
+
+.projects-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+  gap:1.25rem;
+}
+.proj-card{
+  background:#0d1b2a;
+  border:3px solid #1e4976;
+  box-shadow:5px 5px 0 #000;
+  overflow:hidden;
+  transition:transform .15s,border-color .15s,box-shadow .15s;
+  position:relative;cursor:pointer;
+}
+.proj-card:hover{
+  transform:translate(-3px,-3px);
+  border-color:var(--pixel);
+  box-shadow:8px 8px 0 #7a5200;
+}
+.proj-card:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.proj-card.hidden{display:none}
+
+.proj-thumb{
+  height:180px;
+  position:relative;overflow:hidden;
+}
+.proj-thumb img{
+  width:100%;height:100%;object-fit:cover;
+  image-rendering:pixelated;
+  filter:saturate(1.2);
+}
+/* Fallback gradient if image missing */
+.proj-thumb-fallback{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-pixel);font-size:1.5rem;
+  position:absolute;inset:0;
+}
+.proj-thumb-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(13,27,42,.95) 0%,transparent 60%);
+}
+.proj-platform-tag{
+  position:absolute;top:.6rem;right:.6rem;
+  font-family:var(--ff-pixel);font-size:.35rem;
+  background:#000;border:2px solid var(--pixel);color:var(--pixel);
+  padding:.2rem .5rem;
+}
+.proj-new-badge{
+  position:absolute;top:.6rem;left:.6rem;
+  font-family:var(--ff-pixel);font-size:.35rem;
+  background:var(--pink);color:#fff;border:2px solid #000;
+  padding:.2rem .5rem;
+  animation:blink 1s step-end infinite;
+}
+
+.proj-body{padding:1rem 1.25rem 1.25rem}
+.proj-genre{
+  font-family:var(--ff-pixel);font-size:.35rem;
+  color:var(--blue);letter-spacing:.05em;margin-bottom:.5rem;
+}
+.proj-title{
+  font-family:var(--ff-pixel);font-size:.7rem;
+  color:var(--white);text-shadow:2px 2px 0 #000;
+  margin-bottom:.6rem;line-height:1.5;
+}
+.proj-desc{font-size:.85rem;color:var(--dim);font-weight:600;line-height:1.6;margin-bottom:1rem}
+.proj-footer{display:flex;justify-content:space-between;align-items:center}
+.proj-rating{
+  font-family:var(--ff-pixel);font-size:.4rem;color:var(--coin);
+  display:flex;gap:2px;
+}
+.proj-view-btn{
+  font-family:var(--ff-pixel);font-size:.38rem;
+  padding:.4rem .8rem;
+  background:var(--pixel);color:#000;
+  border:none;box-shadow:3px 3px 0 #7a5200;
+  transition:all .1s;
+}
+.proj-view-btn:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 #7a5200}
+
+/* ═══════════════════════════════════════════
+   CONTACT — SAVE GAME SCREEN
+═══════════════════════════════════════════ */
+.contact{
+  background:#070d1a;
+  border-top:4px solid var(--pixel);
+}
+.contact-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:3rem;align-items:start}
+.contact-slots{display:flex;flex-direction:column;gap:1rem}
+.save-slot{
+  display:flex;align-items:center;gap:1rem;
+  padding:.75rem 1rem;
+  background:#000;
+  border:3px solid #1e4976;
+  box-shadow:4px 4px 0 #000;
+  transition:border-color .2s,transform .15s;
+  text-decoration:none;
+}
+.save-slot:hover{border-color:var(--pixel);transform:translateX(4px)}
+.save-slot-icon{
+  width:36px;height:36px;
+  background:#0d1b2a;
+  border:2px solid #1e4976;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0;
+}
+.save-slot-info{flex:1}
+.save-slot-label{
+  font-family:var(--ff-pixel);font-size:.4rem;
+  color:var(--dim);margin-bottom:.2rem;letter-spacing:.05em;
+}
+.save-slot-value{
+  font-family:var(--ff-pixel);font-size:.45rem;color:var(--white);
+  line-height:1.5;
+}
+.save-slot-arrow{
+  font-family:var(--ff-pixel);font-size:.5rem;color:var(--pixel);
+  opacity:0;transition:opacity .2s;
+}
+.save-slot:hover .save-slot-arrow{opacity:1}
+
+.resume-dl-btn{
+  width:100%;margin-top:.5rem;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.9rem;
+  background:var(--pixel);
+  border:none;
+  box-shadow:5px 5px 0 #7a5200;
+  font-family:var(--ff-pixel);font-size:.45rem;color:#000;
+  transition:all .1s;text-decoration:none;
+}
+.resume-dl-btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #7a5200}
+
+/* Form — pixel style */
+.contact-form{
+  background:#000;border:4px solid var(--pixel);
+  box-shadow:6px 6px 0 #7a5200;
+  padding:1.5rem;
+}
+.form-title{
+  font-family:var(--ff-pixel);font-size:.55rem;
+  color:var(--pixel);margin-bottom:1.5rem;
+  text-align:center;letter-spacing:.05em;
+  padding-bottom:1rem;
+  border-bottom:2px solid #1e4976;
+}
+.form-group{margin-bottom:1.1rem}
+.form-label{
+  display:block;
+  font-family:var(--ff-pixel);font-size:.4rem;
+  color:var(--dim);margin-bottom:.4rem;letter-spacing:.05em;
+}
+.form-input{
+  width:100%;
+  background:#0d1b2a;
+  border:2px solid #1e4976;
+  color:var(--white);
+  padding:.7rem .9rem;
+  font-family:var(--ff-pixel);font-size:.4rem;
+  outline:none;
+  transition:border-color .2s;
+  resize:vertical;
+}
+.form-input::placeholder{color:#2a3a4a;font-family:var(--ff-pixel);font-size:.4rem}
+.form-input:focus{border-color:var(--pixel)}
+.form-submit{
+  width:100%;
+  background:var(--green);color:#000;
+  border:none;
+  padding:.8rem;
+  font-family:var(--ff-pixel);font-size:.45rem;
+  box-shadow:4px 4px 0 #1a6b30;
+  transition:all .1s;cursor:pointer;
+  letter-spacing:.05em;
+}
+.form-submit:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #1a6b30}
+
+/* ═══════════════════════════════════════════
+   PROJECT MODAL — GAME INFO SCREEN
+═══════════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.85);
+  z-index:2000;
+  opacity:0;visibility:hidden;
+  transition:all .25s;
+}
+.overlay.on{opacity:1;visibility:visible}
+.modal{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-48%) scale(.95);
+  width:92%;max-width:820px;
+  max-height:90vh;overflow-y:auto;
+  background:#000;
+  border:4px solid var(--pixel);
+  box-shadow:8px 8px 0 #7a5200;
+  z-index:2001;
+  opacity:0;visibility:hidden;
+  transition:all .3s cubic-bezier(.16,1,.3,1);
+}
+.modal.on{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+.modal-bar{
+  background:var(--pixel);
+  padding:.6rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:1;
+}
+.modal-bar-title{font-family:var(--ff-pixel);font-size:.5rem;color:#000;letter-spacing:.05em}
+.modal-close{
+  font-family:var(--ff-pixel);font-size:.5rem;
+  background:#000;color:var(--pixel);
+  border:2px solid #000;padding:.2rem .5rem;
+  box-shadow:2px 2px 0 #7a5200;
+  transition:all .1s;
+}
+.modal-close:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 #7a5200}
+.modal-body{padding:1.5rem}
+.modal-thumb{
+  width:100%;height:220px;
+  object-fit:cover;
+  border:3px solid #1e4976;
+  image-rendering:pixelated;
+  margin-bottom:1.5rem;
+  background:#0d1b2a;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-pixel);font-size:1rem;color:var(--dim);
+}
+.modal-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.modal-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.modal-desc-full{color:var(--dim);font-weight:600;font-size:.95rem;line-height:1.8;grid-column:1/-1}
+.modal-section-label{
+  font-family:var(--ff-pixel);font-size:.45rem;color:var(--pixel);
+  margin-bottom:.75rem;letter-spacing:.05em;
+  padding-bottom:.4rem;border-bottom:2px solid #1e4976;
+}
+.modal-video{
+  width:100%;aspect-ratio:16/9;
+  background:#0d1b2a;border:2px solid #1e4976;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:1.5rem;overflow:hidden;
+}
+.modal-video iframe{width:100%;height:100%;border:none;display:block}
+.modal-video-placeholder{text-align:center;color:var(--dim)}
+.modal-video-placeholder .play{
+  font-size:2.5rem;display:block;margin-bottom:.5rem;
+  animation:float 1.5s ease-in-out infinite;
+}
+.modal-shots{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:.75rem;margin-bottom:1.5rem;
+}
+.modal-shot{
+  aspect-ratio:16/9;
+  background:#0d1b2a;border:2px solid #1e4976;
+  overflow:hidden;
+}
+.modal-shot img{width:100%;height:100%;object-fit:cover}
+.modal-shot-ph{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-pixel);font-size:.35rem;color:#1e4976;
+}
+.modal-links{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem}
+.modal-link{
+  font-family:var(--ff-pixel);font-size:.4rem;
+  padding:.5rem 1rem;
+  background:#000;border:2px solid #1e4976;color:var(--dim);
+  box-shadow:3px 3px 0 #000;
+  transition:all .1s;
+  text-decoration:none;display:inline-block;
+}
+.modal-link:hover{border-color:var(--pixel);color:var(--pixel);box-shadow:3px 3px 0 #7a5200}
+.modal-link.primary{background:var(--pixel);color:#000;border-color:var(--pixel);box-shadow:3px 3px 0 #7a5200}
+.modal-link.primary:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 #7a5200}
+.modal-tech-list{display:flex;flex-wrap:wrap;gap:.5rem}
+.modal-tech-tag{
+  font-family:var(--ff-pixel);font-size:.35rem;
+  padding:.25rem .6rem;
+  background:#0d1b2a;border:2px solid #1e4976;color:var(--blue);
+}
+
+/* ─── FOOTER ─── */
+.footer{
+  background:#000;
+  border-top:4px solid var(--pixel);
+  padding:2rem;text-align:center;
+}
+.footer-logo{
+  font-family:var(--ff-pixel);font-size:1rem;
+  color:var(--pixel);text-shadow:var(--px-shadow-col);
+  display:block;margin-bottom:.75rem;
+}
+.footer-copy{
+  font-family:var(--ff-pixel);font-size:.4rem;
+  color:#555;letter-spacing:.05em;line-height:2;
+}
+.footer-links{
+  display:flex;gap:1.5rem;justify-content:center;
+  margin-top:1rem;
+}
+.footer-link{
+  font-family:var(--ff-pixel);font-size:.4rem;
+  color:var(--dim);transition:color .2s;
+}
+.footer-link:hover{color:var(--pixel)}
+
+/* ─── SCROLL TO TOP ─── */
+.scroll-top{
+  position:fixed;bottom:2rem;right:2rem;
+  width:40px;height:40px;
+  background:var(--pixel);color:#000;
+  border:3px solid #000;
+  box-shadow:4px 4px 0 #7a5200;
+  font-family:var(--ff-pixel);font-size:.7rem;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;
+  transition:all .25s;cursor:pointer;
+  z-index:900;
+}
+.scroll-top.on{opacity:1;visibility:visible}
+.scroll-top:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #7a5200}
+
+/* ─── LEVEL UP TOAST ─── */
+.toast{
+  position:fixed;top:80px;left:50%;transform:translateX(-50%);
+  font-family:var(--ff-pixel);font-size:.55rem;
+  background:var(--coin);color:#000;
+  padding:.6rem 1.5rem;
+  border:3px solid #000;box-shadow:5px 5px 0 #000;
+  z-index:3000;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;white-space:nowrap;
+}
+.toast.on{opacity:1}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .about-grid{grid-template-columns:1fr;text-align:center}
+  .char-card{width:100%;max-width:280px;margin:0 auto}
+  .contact-grid{grid-template-columns:1fr}
+  .modal-info-grid{grid-template-columns:1fr}
+  .modal-desc-full{grid-column:1}
+}
+@media(max-width:700px){
+  .nav-toggle{display:flex}
+  .nav-links{
+    position:fixed;top:56px;right:-100%;width:70vw;
+    height:calc(100vh - 56px);
+    background:#000;border-left:3px solid var(--pixel);
+    flex-direction:column;justify-content:center;
+    align-items:flex-start;padding:2rem;gap:1.5rem;
+    transition:right .3s cubic-bezier(.16,1,.3,1);
+    list-style:none;
+  }
+  .nav-links.open{right:0}
+  .nav-link{font-size:.6rem}
+  .nav-lives{display:none}
+  .hero-content{align-items:flex-start;text-align:left;padding:3rem 1.5rem 2rem}
+  .hero-btns{justify-content:flex-start}
+  .hero-hud{display:none}
+  .hero-char{left:50%;transform:translateX(-50%)}
+  .projects-grid{grid-template-columns:1fr}
+  .modal-shots{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+  .skills-grid{grid-template-columns:1fr}
+  .hero-name{font-size:1.2rem}
+  .modal-shots{grid-template-columns:1fr}
+  .footer-links{gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── LOADER ─── -->
+<div id="loader">
+  <div class="loader-logo">WORTEX<br/>STUDIOS</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="lBar"></div></div>
+  <div class="loader-pct" id="lPct">0%</div>
+  <div class="loader-tip" id="lTip">PRESS START TO PLAY</div>
+</div>
+
+<!-- ─── NAV ─── -->
+<nav class="nav" id="nav">
+  <a href="#hero" class="nav-logo">
+    <span class="nav-logo-sprite"></span>
+    WORTEX
+  </a>
+  <button class="nav-toggle" id="navToggle" aria-label="menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about"    class="nav-link" data-s="about">ABOUT</a></li>
+    <li><a href="#skills"   class="nav-link" data-s="skills">SKILLS</a></li>
+    <li><a href="#projects" class="nav-link" data-s="projects">GAMES</a></li>
+    <li><a href="#contact"  class="nav-link" data-s="contact">CONTACT</a></li>
+    <li><a href="https://drive.google.com/file/d/DUMMY_RESUME_ID/view" target="_blank" class="px-btn" style="font-size:.4rem;padding:.5rem 1rem">RESUME ↓</a></li>
+  </ul>
+  <div class="nav-lives">
+    <span>❤</span><span class="nav-life">❤</span><span class="nav-life">❤</span>
+    <span style="margin-left:.3rem;color:var(--dim)">×3</span>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+  HERO
+═══════════════════════════════════════ -->
+<section class="hero" id="hero">
+
+  <!-- Star field built by JS -->
+  <div class="stars" id="stars"></div>
+
+  <!-- SVG mountains -->
+  <div class="mountains">
+    <svg class="mountain-svg" viewBox="0 0 1440 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="0,200 200,40 400,200" fill="#0f1f3a"/>
+      <polygon points="150,200 380,20 610,200" fill="#0d2137"/>
+      <polygon points="400,200 600,60 800,200" fill="#0f1f3a"/>
+      <polygon points="600,200 850,10 1100,200" fill="#0d2137"/>
+      <polygon points="900,200 1100,50 1300,200" fill="#0f1f3a"/>
+      <polygon points="1100,200 1300,30 1500,200" fill="#0d2137"/>
+      <!-- Snow caps -->
+      <polygon points="200,40 230,70 170,70" fill="#c8d8f0" opacity=".5"/>
+      <polygon points="380,20 415,55 345,55" fill="#c8d8f0" opacity=".5"/>
+      <polygon points="600,60 635,90 565,90" fill="#c8d8f0" opacity=".5"/>
+      <polygon points="850,10 895,50 805,50" fill="#c8d8f0" opacity=".5"/>
+      <polygon points="1100,50 1135,85 1065,85" fill="#c8d8f0" opacity=".5"/>
+      <polygon points="1300,30 1335,65 1265,65" fill="#c8d8f0" opacity=".5"/>
+    </svg>
+  </div>
+
+  <!-- HUD -->
+  <div class="hero-hud">
+    <div class="hud-score">SCORE: <span id="scoreVal">000000</span></div>
+    <div class="hud-world">WORLD: 1-1</div>
+    <div class="hud-time">TIME: <span id="timeVal">300</span></div>
+  </div>
+
+  <!-- Floating coin pickups -->
+  <div class="coin-row" id="coinRow">
+    <div class="coin">●</div>
+    <div class="coin">●</div>
+    <div class="coin">●</div>
+    <div class="coin">●</div>
+    <div class="coin">●</div>
+  </div>
+
+  <!-- Ground -->
+  <div class="ground-strip">
+    <div class="ground-grass" id="groundGrass"></div>
+    <div class="ground-dirt"></div>
+  </div>
+
+  <!-- Platforms -->
+  <div class="platforms" id="platforms">
+    <div class="platform" style="left:30%;width:120px;bottom:80px;animation-delay:.5s"></div>
+    <div class="platform" style="left:55%;width:90px;bottom:140px;animation-delay:1s"></div>
+    <div class="platform" style="left:72%;width:110px;bottom:60px;animation-delay:1.8s"></div>
+  </div>
+
+  <!-- Character -->
+  <div class="hero-char" id="heroChar">
+    <div class="speech-bubble" id="speechBubble">
+      <span id="speechText"></span><span class="type-cursor">█</span>
+    </div>
+    <div class="sprite-char"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="hero-content">
+    <div class="hero-label">★ PLAYER ONE ★</div>
+    <h1 class="hero-name">ABHI<span>JITH</span></h1>
+    <div class="hero-title" id="heroTitle">&nbsp;</div>
+    <p class="hero-tagline">Crafting worlds,<br/>one pixel at a time.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="px-btn">▶ PLAY GAMES</a>
+      <a href="#contact"  class="px-btn blue">✉ CONTACT</a>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════
+  ABOUT
+═══════════════════════════════════════ -->
+<div class="section-divider"></div>
+
+<section class="about section" id="about">
+  <div class="container">
+    <div class="section-tag">[ CHARACTER SELECT ]</div>
+    <div class="about-grid">
+
+      <!-- RPG Character Card -->
+      <div class="char-card reveal">
+        <div class="char-card-header">✦ PLAYER STATS ✦</div>
+        <div class="char-sprite-area">
+          <div class="char-portrait"></div>
+          <div class="char-name-plate">ABHIJITH</div>
+          <div class="char-class">CLASS: UNITY DEVELOPER<br/>SPEC: MOBILE / PC / CONSOLE</div>
+          <div class="char-stats">
+            <div class="stat-row"><span class="stat-label">LEVEL</span><span class="stat-val">05+</span></div>
+            <div class="stat-row"><span class="stat-label">PLATFORM</span><span class="stat-val">MULTI</span></div>
+            <div class="stat-row"><span class="stat-label">LANG</span><span class="stat-val">C# / JS</span></div>
+            <div class="stat-row"><span class="stat-label">ENGINE</span><span class="stat-val">UNITY</span></div>
+            <div class="stat-row"><span class="stat-label">GUILD</span><span class="stat-val">WORTEX</span></div>
+            <div class="stat-row"><span class="stat-label">STATUS</span><span class="stat-val" style="color:var(--green)">ONLINE</span></div>
+          </div>
+        </div>
+        <div class="char-card-footer">▶ PRESS A TO SELECT ◀</div>
+      </div>
+
+      <!-- Bio text -->
+      <div class="reveal d1">
+        <h2 class="section-title">Meet the <span>Developer</span></h2>
+        <p class="about-desc">
+          Hey! I'm <strong>Abhijith</strong>, a Unity game developer who builds
+          immersive experiences across mobile, PC, and console platforms.
+        </p>
+        <p class="about-desc">
+          I blend clean <strong>C# architecture</strong> with creative design to ship
+          games that feel alive — from tight hyper-casual mobile loops to expansive
+          PC worlds with deep systems.
+        </p>
+        <p class="about-desc">
+          When I'm not deep in the Unity Editor, I'm sketching the next prototype,
+          exploring new rendering techniques, or rage-quitting my own game during playtests.
+        </p>
+        <div class="about-badges">
+          <span class="badge gold">📱 MOBILE</span>
+          <span class="badge blue">🖥️ PC / STEAM</span>
+          <span class="badge green">🌐 WEBGL</span>
+          <span class="badge pink">🎮 CONSOLE</span>
+          <span class="badge gold">⚙️ UNITY ENGINE</span>
+          <span class="badge blue">✏️ C# SCRIPTING</span>
+        </div>
+        <!-- Social links -->
+        <div style="display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap">
+          <a href="https://github.com/Wortexyz" target="_blank" class="px-btn" style="font-size:.38rem;padding:.5rem 1rem">⚙ GITHUB</a>
+          <a href="https://www.linkedin.com/in/abhijith-agamedev" target="_blank" class="px-btn blue" style="font-size:.38rem;padding:.5rem 1rem">💼 LINKEDIN</a>
+          <a href="https://www.instagram.com/wor._.tex" target="_blank" class="px-btn pink" style="font-size:.38rem;padding:.5rem 1rem">📸 INSTAGRAM</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+  SKILLS
+═══════════════════════════════════════ -->
+<div class="section-divider"></div>
+
+<section class="skills section" id="skills">
+  <div class="container">
+    <div class="section-tag">[ SKILL TREE ]</div>
+    <h2 class="section-title">Abilities <span>Unlocked</span></h2>
+    <p class="section-sub">EXP gained through real shipped projects & grind.</p>
+
+    <div class="skills-grid">
+      <!-- Block 1 -->
+      <div class="skill-block reveal">
+        <div class="skill-block-title"><span class="skill-icon">⚔️</span> GAME DEV</div>
+        <div class="skill-list">
+          <div class="skill-item">
+            <div class="skill-top"><span>Unity Engine</span><span class="skill-pts">★★★★★ 95 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:95%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span>C# Scripting</span><span class="skill-pts">★★★★☆ 90 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:90%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span>Game Architecture</span><span class="skill-pts">★★★★☆ 80 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:80%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span>Shaders / HLSL</span><span class="skill-pts">★★★☆☆ 75 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:75%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span>UI / uGUI</span><span class="skill-pts">★★★★☆ 85 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:85%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block 2 -->
+      <div class="skill-block reveal d1">
+        <div class="skill-block-title"><span class="skill-icon">🛠️</span> TOOLS & PIPELINE</div>
+        <div class="skill-list">
+          <div class="skill-item">
+            <div class="skill-top"><span>Blender (3D)</span><span class="skill-pts">★★★★☆ 80 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:80%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span>Git / GitHub</span><span class="skill-pts">★★★★☆ 88 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:88%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span>Photoshop</span><span class="skill-pts">★★★☆☆ 70 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:70%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span>FMOD (Audio)</span><span class="skill-pts">★★★☆☆ 65 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:65%"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-top"><span>VS Code / Rider</span><span class="skill-pts">★★★★☆ 82 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:82%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block 3 — pills -->
+      <div class="skill-block reveal d2">
+        <div class="skill-block-title"><span class="skill-icon">🏆</span> PLATFORMS & EXTRAS</div>
+        <div class="skill-pills">
+          <span class="skill-pill">Android SDK</span>
+          <span class="skill-pill">iOS Xcode</span>
+          <span class="skill-pill">WebGL</span>
+          <span class="skill-pill">Steam SDK</span>
+          <span class="skill-pill">Google Play</span>
+          <span class="skill-pill">Firebase</span>
+          <span class="skill-pill">AdMob / Ads</span>
+          <span class="skill-pill">DOTween</span>
+          <span class="skill-pill">Cinemachine</span>
+          <span class="skill-pill">ScriptableObjects</span>
+          <span class="skill-pill">Pathfinding A*</span>
+          <span class="skill-pill">PlayFab</span>
+          <span class="skill-pill">Physics Engines</span>
+          <span class="skill-pill">URP / HDRP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+  PROJECTS
+═══════════════════════════════════════ -->
+<div class="section-divider"></div>
+
+<section class="projects section" id="projects">
+  <div class="container">
+    <div class="section-tag">[ GAME SELECT ]</div>
+    <h2 class="section-title">Game <span>Catalog</span></h2>
+    <p class="section-sub">Select a title to insert coin and enter its world.</p>
+
+    <div class="project-filters">
+      <button class="filter-btn active" data-f="all">ALL GAMES</button>
+      <button class="filter-btn" data-f="mobile">MOBILE</button>
+      <button class="filter-btn" data-f="pc">PC</button>
+      <button class="filter-btn" data-f="webgl">WEBGL</button>
+    </div>
+
+    <div class="projects-grid" id="pgrid">
+      <!-- Cards injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+  CONTACT
+═══════════════════════════════════════ -->
+<div class="section-divider"></div>
+
+<section class="contact section" id="contact">
+  <div class="container">
+    <div class="section-tag">[ SAVE & CONNECT ]</div>
+    <h2 class="section-title">Send a <span>Message</span></h2>
+    <p class="section-sub">Insert coin to start a new quest together.</p>
+
+    <div class="contact-grid">
+      <!-- Save slots / links -->
+      <div class="contact-slots reveal">
+        <a href="mailto:abhijithwortex@gmail.com" class="save-slot">
+          <div class="save-slot-icon">📧</div>
+          <div class="save-slot-info">
+            <div class="save-slot-label">EMAIL CHANNEL</div>
+            <div class="save-slot-value">abhijithwortex@gmail.com</div>
+          </div>
+          <div class="save-slot-arrow">▶</div>
+        </a>
+        <a href="https://www.linkedin.com/in/abhijith-agamedev" target="_blank" class="save-slot">
+          <div class="save-slot-icon">💼</div>
+          <div class="save-slot-info">
+            <div class="save-slot-label">LINKEDIN GUILD</div>
+            <div class="save-slot-value">abhijith-agamedev</div>
+          </div>
+          <div class="save-slot-arrow">▶</div>
+        </a>
+        <a href="https://github.com/Wortexyz" target="_blank" class="save-slot">
+          <div class="save-slot-icon">⚙️</div>
+          <div class="save-slot-info">
+            <div class="save-slot-label">GITHUB REPO</div>
+            <div class="save-slot-value">github.com/Wortexyz</div>
+          </div>
+          <div class="save-slot-arrow">▶</div>
+        </a>
+        <a href="https://www.instagram.com/wor._.tex" target="_blank" class="save-slot">
+          <div class="save-slot-icon">📸</div>
+          <div class="save-slot-info">
+            <div class="save-slot-label">INSTAGRAM HQ</div>
+            <div class="save-slot-value">@wor._.tex</div>
+          </div>
+          <div class="save-slot-arrow">▶</div>
+        </a>
+        <a href="https://drive.google.com/file/d/DUMMY_RESUME_FILE_ID/view?usp=sharing"
+           target="_blank" class="resume-dl-btn">
+          💾 DOWNLOAD RESUME (PDF)
+        </a>
+      </div>
+
+      <!-- Contact form -->
+      <div class="contact-form reveal d1">
+        <div class="form-title">✉ NEW MESSAGE ✉</div>
+        <div class="form-group">
+          <label class="form-label">YOUR NAME</label>
+          <input class="form-input" type="text" placeholder="Enter callsign..." id="fname"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">EMAIL ADDRESS</label>
+          <input class="form-input" type="email" placeholder="your@email.com" id="femail"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">MESSAGE</label>
+          <textarea class="form-input" rows="5" placeholder="Describe your quest..." id="fmsg"></textarea>
+        </div>
+        <button class="form-submit" id="formSubmit" onclick="sendMsg()">
+          ▶ TRANSMIT MESSAGE
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer class="footer">
+  <span class="footer-logo">WORTEX</span>
+  <div class="footer-copy">
+    © 2025 ABHIJITH. MADE WITH ♥ AND LOTS OF COFFEE.<br/>
+    ALL YOUR BASE ARE BELONG TO US.
+  </div>
+  <div class="footer-links">
+    <a href="https://github.com/Wortexyz" target="_blank" class="footer-link">GITHUB</a>
+    <a href="https://www.linkedin.com/in/abhijith-agamedev" target="_blank" class="footer-link">LINKEDIN</a>
+    <a href="https://www.instagram.com/wor._.tex" target="_blank" class="footer-link">INSTAGRAM</a>
+    <a href="mailto:abhijithwortex@gmail.com" class="footer-link">EMAIL</a>
+  </div>
+</footer>
+
+<!-- ─── PROJECT MODAL ─── -->
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <div class="modal-bar">
+    <span class="modal-bar-title" id="modalBarTitle">GAME INFO</span>
+    <button class="modal-close" onclick="closeModal()">✕ CLOSE</button>
+  </div>
+  <div class="modal-body" id="modalBody"></div>
+</div>
+
+<!-- ─── SCROLL TOP ─── -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
+
+<!-- ─── TOAST ─── -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================================================
+   PORTFOLIO SCRIPT — 2D GAME STYLE
+   No Three.js. Pure CSS + Canvas magic. Fast loading.
+   =================================================== */
+
+'use strict';
+
+// ─────────────────────────────────────────────────
+// LOADER — simple timer, no external deps
+// ─────────────────────────────────────────────────
+(function(){
+  const bar  = document.getElementById('lBar');
+  const pct  = document.getElementById('lPct');
+  const tips = ['LOADING ASSETS...','SPAWNING ENEMIES...','GENERATING WORLD...','CHECKING SAVE FILE...','GET READY!'];
+  const tip  = document.getElementById('lTip');
+  let p = 0, ti = 0;
+  const iv = setInterval(()=>{
+    p += Math.random()*22 + 8;
+    if(p>100) p=100;
+    bar.style.width = p+'%';
+    pct.textContent = Math.floor(p)+'%';
+    if(p > (ti+1)*20 && ti < tips.length-1) tip.textContent = tips[++ti];
+    if(p>=100){
+      clearInterval(iv);
+      setTimeout(()=>{
+        document.getElementById('loader').classList.add('done');
+        setTimeout(()=>{ document.getElementById('loader').remove(); },600);
+        startHero();
+        buildStars();
+        buildGround();
+        renderProjects();
+        initReveal();
+        startHudTimer();
+      },300);
+    }
+  },90);
+})();
+
+// ─────────────────────────────────────────────────
+// STARS
+// ─────────────────────────────────────────────────
+function buildStars(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const sz = Math.random()*2+1;
+    s.style.cssText=`
+      width:${sz}px;height:${sz}px;
+      top:${Math.random()*70}%;
+      left:${Math.random()*100}%;
+      --dur:${Math.random()*3+1.5}s;
+      --delay:${Math.random()*3}s;
+    `;
+    c.appendChild(s);
+  }
+}
+
+// ─────────────────────────────────────────────────
+// GROUND TILES
+// ─────────────────────────────────────────────────
+function buildGround(){
+  const g = document.getElementById('groundGrass');
+  for(let i=0;i<100;i++){
+    const t=document.createElement('div');
+    t.className='ground-grass-tile';
+    g.appendChild(t);
+  }
+}
+
+// ─────────────────────────────────────────────────
+// HERO — typewriter speech + title cycle
+// ─────────────────────────────────────────────────
+function startHero(){
+  const msgs = [
+    'HELLO WORLD!',
+    'I MAKE GAMES!',
+    'UNITY DEV :)',
+    'LET\'S BUILD!',
+  ];
+  const titles = [
+    'UNITY GAME DEVELOPER',
+    'MOBILE & PC BUILDER',
+    'C# ARCHITECT',
+    'WORLD CREATOR',
+  ];
+  let mi=0, ti=0;
+  const speechEl = document.getElementById('speechText');
+  const titleEl  = document.getElementById('heroTitle');
+
+  // Speech bubble typewriter
+  function typeSpeech(txt, cb){
+    let i=0; speechEl.textContent='';
+    const iv=setInterval(()=>{ speechEl.textContent+=txt[i++]; if(i>=txt.length){clearInterval(iv);setTimeout(cb,1600);} },60);
+  }
+  function eraseSpeech(cb){
+    const iv=setInterval(()=>{ speechEl.textContent=speechEl.textContent.slice(0,-1); if(!speechEl.textContent.length){clearInterval(iv);cb();} },30);
+  }
+  function cycleSpeech(){
+    typeSpeech(msgs[mi],()=>eraseSpeech(()=>{ mi=(mi+1)%msgs.length; cycleSpeech(); }));
+  }
+  cycleSpeech();
+
+  // Title typewriter
+  function typeTitle(txt,cb){
+    let i=0; titleEl.textContent='';
+    const iv=setInterval(()=>{ titleEl.textContent+=txt[i++]; if(i>=txt.length){clearInterval(iv);setTimeout(cb,1800);} },55);
+  }
+  function eraseTitle(cb){
+    const iv=setInterval(()=>{ titleEl.textContent=titleEl.textContent.slice(0,-1); if(!titleEl.textContent.length){clearInterval(iv);cb();} },30);
+  }
+  function cycleTitle(){
+    typeTitle(titles[ti],()=>eraseTitle(()=>{ ti=(ti+1)%titles.length; cycleTitle(); }));
+  }
+  cycleTitle();
+
+  // Coin click → score
+  document.getElementById('coinRow').addEventListener('click', e=>{
+    if(e.target.classList.contains('coin')){
+      const v = document.getElementById('scoreVal');
+      v.textContent = String(parseInt(v.textContent)+100).padStart(6,'0');
+      e.target.style.animation='levelUp .6s forwards';
+      setTimeout(()=>{ e.target.style.animation='coinBounce 1s infinite'; },650);
+    }
+  });
+}
+
+// ─────────────────────────────────────────────────
+// HUD TIMER (countdown)
+// ─────────────────────────────────────────────────
+function startHudTimer(){
+  let t=300;
+  const el=document.getElementById('timeVal');
+  if(!el) return;
+  setInterval(()=>{ if(t>0){t--;el.textContent=t;} },1000);
+}
+
+// ─────────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────────
+(function(){
+  const tog = document.getElementById('navToggle');
+  const lks = document.getElementById('navLinks');
+  tog.addEventListener('click',()=>{ tog.classList.toggle('open'); lks.classList.toggle('open'); });
+  lks.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',()=>{ tog.classList.remove('open'); lks.classList.remove('open'); }));
+
+  window.addEventListener('scroll',()=>{
+    document.getElementById('scrollTop').classList.toggle('on', window.scrollY>400);
+  });
+
+  const secs = document.querySelectorAll('section[id]');
+  const io = new IntersectionObserver(en=>{
+    en.forEach(e=>{ if(e.isIntersecting) document.querySelectorAll('.nav-link').forEach(l=>l.classList.toggle('active', l.dataset.s===e.target.id)); });
+  },{threshold:.4});
+  secs.forEach(s=>io.observe(s));
+})();
+
+// ─────────────────────────────────────────────────
+// SCROLL REVEAL
+// ─────────────────────────────────────────────────
+function initReveal(){
+  const io = new IntersectionObserver(en=>{
+    en.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);} });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // Skill bars
+  const io2 = new IntersectionObserver(en=>{
+    en.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('on');io2.unobserve(e.target);} });
+  },{threshold:.4});
+  document.querySelectorAll('.skill-fill').forEach(f=>io2.observe(f));
+}
+
+// ─────────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2200);
+}
+
+// ─────────────────────────────────────────────────
+// ★ PROJECT DATA
+// ─────────────────────────────────────────────────
+/*
+  HOW TO EDIT PROJECTS:
+  ─────────────────────
+  id          → unique number
+  title       → game name
+  genre       → short genre label
+  platform    → label shown on card thumbnail
+  tags        → used by the filter buttons ['mobile','pc','webgl']
+  thumb       → path to thumbnail image (800x400px recommended)
+                put images in: assets/thumbnails/
+                e.g. 'assets/thumbnails/flappy-bird.png'
+                if left empty, a colored fallback is shown
+  thumbEmoji  → emoji shown as fallback when no image is set
+  thumbColor  → fallback bg color (CSS value)
+  isNew       → true = shows a "NEW!" badge
+  rating      → star rating shown on card (★★★★☆ etc.)
+  desc        → short description on card
+  descFull    → long description inside the modal popup
+  youtube     → YouTube video ID only
+                Full URL: https://youtube.com/watch?v=ABC123  → use 'ABC123'
+                Leave '' to show "Coming Soon"
+  ytTitle     → video title for accessibility
+  screenshots → array of image paths shown in modal
+                e.g. ['assets/screenshots/game-1.png','assets/screenshots/game-2.png']
+                leave [] for placeholder boxes
+  screenshotCount → how many placeholder boxes if screenshots is empty
+  downloads   → array of link buttons in modal
+                { label, href, primary }
+                primary:true = filled gold button
+  webgl       → true = shows Play in Browser section
+  webglUrl    → iframe src URL for the WebGL embed (itch.io embed, etc.)
+  tech        → array of tech tags shown at bottom of modal
+*/
+const PROJECTS = [
+  {
+    id: 1,
+    title: 'Neon Rush',
+    genre: 'ENDLESS RUNNER',
+    platform: 'ANDROID',
+    tags: ['mobile'],
+    // 📁 Put your image at: assets/thumbnails/neon-rush.png  (800×400px)
+    thumb: 'assets/thumbnails/neon-rush.png',
+    thumbEmoji: '🌆',
+    thumbColor: '#0a001f',
+    isNew: false,
+    rating: '★★★★★',
+    desc: 'Endless runner through neon corridors with bullet-time mechanics & synthwave audio.',
+    descFull: `Neon Rush is a relentless endless runner set inside a pulsing neon city grid. Players weave through procedurally generated corridors at ever-increasing speeds, using a bullet-time mechanic to dodge near-impossible obstacles. The reactive synthwave soundtrack shifts based on your combo multiplier — making every run feel uniquely charged.`,
+    // 🎬 YouTube: paste only the ID after ?v= in the URL
+    youtube: 'dQw4w9WgXcQ',   // ← REPLACE with your real video ID
+    ytTitle: 'Neon Rush Gameplay',
+    // 📸 Add real screenshots here or leave [] for placeholders
+    screenshots: [],           // e.g. ['assets/screenshots/neon-rush-1.png']
+    screenshotCount: 3,
+    downloads: [
+      { label: '⬇ Download APK',  href: 'https://drive.google.com/file/d/DUMMY_APK_FILE_ID/view?usp=sharing', primary: true },
+      { label: '📱 Google Play',   href: 'https://play.google.com/store/apps/details?id=com.wortex.neonrush' },
+      { label: '🎮 itch.io',       href: 'https://wortexyz.itch.io/neon-rush' },
+    ],
+    webgl: false,
+    webglUrl: '',
+    tech: ['Unity 2022 LTS','C#','DOTween','Firebase','Android SDK','FMOD','Cinemachine'],
+  },
+  {
+    id: 2,
+    title: 'Void Protocol',
+    genre: 'ROGUELITE RPG',
+    platform: 'PC / WINDOWS',
+    tags: ['pc'],
+    // 📁 Put your image at: assets/thumbnails/void-protocol.png
+    thumb: 'assets/thumbnails/void-protocol.png',
+    thumbEmoji: '🌀',
+    thumbColor: '#001a0a',
+    isNew: true,
+    rating: '★★★★☆',
+    desc: 'Top-down roguelite in a corrupted AI simulation. Proc-gen dungeons, deep build variety.',
+    descFull: `Void Protocol is a top-down roguelite set inside a corrupted AI simulation where every run rewrites the dungeon's rules. Procedurally generated floors, emergent enemy behaviour via a custom GOAP planner, and 80+ unique items create a wildly different experience every session. Built with Unity URP at 60fps on mid-range PCs.`,
+    youtube: 'dQw4w9WgXcQ',   // ← REPLACE
+    ytTitle: 'Void Protocol Gameplay',
+    screenshots: [],
+    screenshotCount: 3,
+    downloads: [
+      { label: '⬇ Download (PC)', href: 'https://drive.google.com/file/d/DUMMY_PC_BUILD_ID/view?usp=sharing', primary: true },
+      { label: '🎮 itch.io',      href: 'https://wortexyz.itch.io/void-protocol' },
+    ],
+    webgl: false,
+    webglUrl: '',
+    tech: ['Unity 2022 URP','C#','Procedural Gen','GOAP AI','ScriptableObjects','Git'],
+  },
+  {
+    id: 3,
+    title: 'Circuit Break',
+    genre: 'PUZZLE',
+    platform: 'BROWSER / WEBGL',
+    tags: ['webgl','mobile'],
+    // 📁 Put your image at: assets/thumbnails/circuit-break.png
+    thumb: 'assets/thumbnails/circuit-break.png',
+    thumbEmoji: '⚡',
+    thumbColor: '#001433',
+    isNew: false,
+    rating: '★★★★☆',
+    desc: '60+ logic puzzles rewiring broken circuits in a glitching digital world. Play in browser.',
+    descFull: `Circuit Break is a logic puzzle game where you repair broken circuits inside a glitching digital world. 60+ handcrafted levels — from tutorial-gentle to mind-bendingly complex — wrapped in a slick pixel aesthetic. Playable directly in the browser via Unity WebGL. Highlights custom level editor, complex state serialisation, and pixel-perfect UI.`,
+    youtube: 'dQw4w9WgXcQ',   // ← REPLACE
+    ytTitle: 'Circuit Break Gameplay',
+    screenshots: [],
+    screenshotCount: 3,
+    downloads: [
+      { label: '🌐 Play in Browser', href: 'https://wortexyz.itch.io/circuit-break', primary: true },
+    ],
+    webgl: true,
+    // 📺 WebGL embed: paste your itch.io embed URL here
+    // Format: https://itch.io/embed-upload/GAME_ID?color=000000
+    webglUrl: 'https://itch.io/embed-upload/DUMMY_GAME_ID?color=070d1a',
+    tech: ['Unity 2022','WebGL','C#','Custom Level Editor','uGUI','PlayerPrefs'],
+  },
+  {
+    id: 4,
+    title: 'Project Exodus',
+    genre: 'SCI-FI SHOOTER',
+    platform: 'PC / STEAM',
+    tags: ['pc'],
+    // 📁 Put your image at: assets/thumbnails/project-exodus.png
+    thumb: 'assets/thumbnails/project-exodus.png',
+    thumbEmoji: '🚀',
+    thumbColor: '#1a0000',
+    isNew: true,
+    rating: '★★★★★',
+    desc: 'Third-person sci-fi shooter in Unity HDRP. Destructible environments, faction AI, 12 endings.',
+    descFull: `Project Exodus is a third-person sci-fi shooter built in Unity HDRP targeting cinematic quality. Features fully destructible cover, a dynamic faction AI that fights among itself, and a branching narrative with 12 unique endings. Ray-traced reflections and volumetric lighting create stunning alien environments. Solo passion project — 14 months of development.`,
+    youtube: 'dQw4w9WgXcQ',   // ← REPLACE
+    ytTitle: 'Project Exodus Gameplay',
+    screenshots: [],
+    screenshotCount: 3,
+    downloads: [
+      { label: '🎮 Steam Wishlist', href: 'https://store.steampowered.com/app/DUMMY_APP_ID', primary: true },
+      { label: '⬇ Demo Build',     href: 'https://drive.google.com/file/d/DUMMY_DEMO_ID/view?usp=sharing' },
+      { label: '🎮 itch.io Demo',   href: 'https://wortexyz.itch.io/project-exodus' },
+    ],
+    webgl: false,
+    webglUrl: '',
+    tech: ['Unity HDRP','C#','Ray Tracing','HLSL Shaders','Blender','FMOD'],
+  },
+  {
+    id: 5,
+    title: 'Stack Surge',
+    genre: 'HYPER-CASUAL',
+    platform: 'iOS / ANDROID',
+    tags: ['mobile'],
+    // 📁 Put your image at: assets/thumbnails/stack-surge.png
+    thumb: 'assets/thumbnails/stack-surge.png',
+    thumbEmoji: '📦',
+    thumbColor: '#1a1400',
+    isNew: false,
+    rating: '★★★★☆',
+    desc: '50K+ downloads. Stack towers with physics, global leaderboards & juicy haptic feedback.',
+    descFull: `Stack Surge is a polished hyper-casual title where you build impossibly tall towers by stacking blocks with satisfying physics. Global leaderboards, daily challenge events, and rich haptic feedback make every near-miss feel electric. Published on Google Play — 50,000+ downloads in 3 months, 4.6-star rating.`,
+    youtube: 'dQw4w9WgXcQ',   // ← REPLACE
+    ytTitle: 'Stack Surge Gameplay',
+    screenshots: [],
+    screenshotCount: 3,
+    downloads: [
+      { label: '📱 Google Play',  href: 'https://play.google.com/store/apps/details?id=com.wortex.stacksurge', primary: true },
+      { label: '🍎 App Store',    href: 'https://apps.apple.com/app/DUMMY_APP_ID' },
+      { label: '⬇ APK Direct',   href: 'https://drive.google.com/file/d/DUMMY_APK_ID/view?usp=sharing' },
+    ],
+    webgl: false,
+    webglUrl: '',
+    tech: ['Unity 2022','C#','Physics Engine','Firebase','Google Play','AdMob','DOTween'],
+  },
+  {
+    id: 6,
+    title: 'Astral Drift',
+    genre: 'TWIN-STICK SHOOTER',
+    platform: 'WEBGL / itch.io',
+    tags: ['webgl','mobile'],
+    // 📁 Put your image at: assets/thumbnails/astral-drift.png
+    thumb: 'assets/thumbnails/astral-drift.png',
+    thumbEmoji: '🌌',
+    thumbColor: '#0a0014',
+    isNew: false,
+    rating: '★★★★☆',
+    desc: 'Twin-stick shooter in a collapsing nebula. Made in 72h for a game jam. Global leaderboards.',
+    descFull: `Astral Drift is a frenetic twin-stick shooter set in a collapsing nebula. Procedural star systems, hand-crafted boss arenas, and cross-platform leaderboards via PlayFab. Built in 72 hours for a game jam, then expanded into a full release. Showcases rapid prototyping, solid architecture under pressure, and a compelling gameplay loop.`,
+    youtube: 'dQw4w9WgXcQ',   // ← REPLACE
+    ytTitle: 'Astral Drift Gameplay',
+    screenshots: [],
+    screenshotCount: 3,
+    downloads: [
+      { label: '🌐 Play on itch.io', href: 'https://wortexyz.itch.io/astral-drift', primary: true },
+      { label: '⬇ Download Build',   href: 'https://drive.google.com/file/d/DUMMY_BUILD_ID/view?usp=sharing' },
+    ],
+    webgl: true,
+    webglUrl: 'https://itch.io/embed-upload/DUMMY_GAME_ID_2?color=070d1a',
+    tech: ['Unity 2022','WebGL','C#','PlayFab','Procedural Gen','Cinemachine'],
+  },
+];
+
+// Thumb fallback colors map
+const FALLBACK_COLORS = {
+  '#0a001f':'linear-gradient(135deg,#0a001f,#1a0033)',
+  '#001a0a':'linear-gradient(135deg,#001a0a,#003320)',
+  '#001433':'linear-gradient(135deg,#001433,#002060)',
+  '#1a0000':'linear-gradient(135deg,#1a0000,#330000)',
+  '#1a1400':'linear-gradient(135deg,#1a1400,#332800)',
+  '#0a0014':'linear-gradient(135deg,#0a0014,#001433)',
+};
+
+// ─────────────────────────────────────────────────
+// RENDER PROJECT CARDS
+// ─────────────────────────────────────────────────
+function renderProjects(filter='all'){
+  const grid = document.getElementById('pgrid');
+  grid.innerHTML='';
+  PROJECTS.forEach((p,i)=>{
+    if(filter!=='all' && !p.tags.includes(filter)) return;
+    const card = document.createElement('article');
+    card.className='proj-card reveal';
+    if(i%3===1) card.classList.add('d1');
+    if(i%3===2) card.classList.add('d2');
+
+    // Thumb HTML — tries real image, falls back to emoji
+    const thumbInner = p.thumb
+      ? `<img src="${p.thumb}" alt="${p.title} thumbnail" onerror="this.parentNode.innerHTML=fallbackThumb('${p.thumbEmoji}','${p.thumbColor}')">`
+      : `<div class="proj-thumb-fallback" style="background:${FALLBACK_COLORS[p.thumbColor]||p.thumbColor}">${p.thumbEmoji}</div>`;
+
+    card.innerHTML=`
+      <div class="proj-thumb" style="background:${p.thumbColor}">
+        ${thumbInner}
+        <div class="proj-thumb-overlay"></div>
+        <span class="proj-platform-tag">${p.platform}</span>
+        ${p.isNew?'<span class="proj-new-badge">NEW!</span>':''}
+      </div>
+      <div class="proj-body">
+        <div class="proj-genre">${p.genre}</div>
+        <h3 class="proj-title">${p.title}</h3>
+        <p class="proj-desc">${p.desc}</p>
+        <div class="proj-footer">
+          <div class="proj-rating">${p.rating}</div>
+          <button class="proj-view-btn" onclick="openModal(${p.id})">INSERT COIN ▶</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+  initReveal();
+}
+
+function fallbackThumb(emoji,color){
+  return `<div class="proj-thumb-fallback" style="background:${FALLBACK_COLORS[color]||color}">${emoji}</div>`;
+}
+window.fallbackThumb = fallbackThumb;
+
+// ─────────────────────────────────────────────────
+// PROJECT FILTER
+// ─────────────────────────────────────────────────
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProjects(btn.dataset.f);
+  });
+});
+
+// ─────────────────────────────────────────────────
+// PROJECT MODAL
+// ─────────────────────────────────────────────────
+function openModal(id){
+  const p = PROJECTS.find(x=>x.id===id);
+  if(!p) return;
+
+  document.getElementById('modalBarTitle').textContent = p.title.toUpperCase();
+
+  // Screenshots HTML
+  const shotHtml = p.screenshots.length
+    ? p.screenshots.map(s=>`<div class="modal-shot"><img src="${s}" alt="screenshot"></div>`).join('')
+    : Array.from({length:p.screenshotCount},(_,i)=>`<div class="modal-shot"><div class="modal-shot-ph">SCREENSHOT ${i+1}</div></div>`).join('');
+
+  // Download links
+  const dlHtml = p.downloads.map(d=>
+    `<a href="${d.href}" target="_blank" rel="noopener" class="modal-link${d.primary?' primary':''}">${d.label}</a>`
+  ).join('');
+
+  // YouTube
+  const videoHtml = p.youtube
+    ? `<iframe src="https://www.youtube.com/embed/${p.youtube}" title="${p.ytTitle}" allowfullscreen></iframe>`
+    : `<div class="modal-video-placeholder"><span class="play">▶</span><p style="font-family:var(--ff-pixel);font-size:.4rem;color:var(--dim)">VIDEO COMING SOON</p></div>`;
+
+  // WebGL section
+  const webglHtml = p.webgl ? `
+    <div class="modal-section-label">▶ PLAY IN BROWSER</div>
+    ${p.webglUrl
+      ? `<iframe src="${p.webglUrl}" width="100%" style="aspect-ratio:16/9;border:2px solid #1e4976;display:block" allowfullscreen></iframe>`
+      : `<div style="border:2px solid #1e4976;padding:2rem;text-align:center;font-family:var(--ff-pixel);font-size:.4rem;color:var(--dim)">
+           ADD YOUR itch.io EMBED URL TO webglUrl IN THE PROJECTS DATA<br/>
+           <a href="${p.downloads[0]?.href}" target="_blank" style="color:var(--pixel);display:block;margin-top:.75rem">▶ OPEN ON itch.io INSTEAD</a>
+         </div>`
+    }
+    <div style="height:1.5rem"></div>
+  ` : '';
+
+  // Tech tags
+  const techHtml = p.tech.map(t=>`<span class="modal-tech-tag">${t}</span>`).join('');
+
+  // Thumb
+  const thumbHtml = p.thumb
+    ? `<img src="${p.thumb}" alt="${p.title}" onerror="this.style.display='none'">`
+    : `<span>${p.thumbEmoji}</span>`;
+
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-thumb">${thumbHtml}</div>
+    <p class="modal-desc-full">${p.descFull}</p>
+    <div style="height:1.5rem"></div>
+
+    <div class="modal-section-label">▶ GAMEPLAY VIDEO</div>
+    <div class="modal-video">${videoHtml}</div>
+    <div style="height:1.5rem"></div>
+
+    <div class="modal-section-label">📸 SCREENSHOTS</div>
+    <div class="modal-shots">${shotHtml}</div>
+
+    ${webglHtml}
+
+    <div class="modal-section-label">⬇ DOWNLOAD / LINKS</div>
+    <div class="modal-links">${dlHtml}</div>
+
+    <div class="modal-section-label">⚙ TECH STACK</div>
+    <div class="modal-tech-list">${techHtml}</div>
+  `;
+
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('modal').classList.add('on');
+  document.body.style.overflow='hidden';
+  showToast('★ INSERT COIN — WORLD LOADING ★');
+}
+window.openModal=openModal;
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('on');
+  document.getElementById('modal').classList.remove('on');
+  document.body.style.overflow='';
+}
+window.closeModal=closeModal;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+// ─────────────────────────────────────────────────
+// CONTACT FORM
+// ─────────────────────────────────────────────────
+window.sendMsg=function(){
+  const n=document.getElementById('fname').value.trim();
+  const e=document.getElementById('femail').value.trim();
+  const m=document.getElementById('fmsg').value.trim();
+  if(!n||!e||!m){ showToast('⚠ FILL ALL FIELDS FIRST!'); return; }
+  const btn=document.getElementById('formSubmit');
+  btn.textContent='TRANSMITTING...';
+  setTimeout(()=>{
+    btn.textContent='✓ MESSAGE SENT! +500 EXP';
+    const s=document.getElementById('scoreVal');
+    s.textContent=String(parseInt(s.textContent)+500).padStart(6,'0');
+    showToast('★ MESSAGE RECEIVED! +500 EXP ★');
+    document.getElementById('fname').value='';
+    document.getElementById('femail').value='';
+    document.getElementById('fmsg').value='';
+    setTimeout(()=>{ btn.textContent='▶ TRANSMIT MESSAGE'; },3000);
+  },1200);
+};
+
+// ─────────────────────────────────────────────────
+// SMOOTH SCROLL
+// ─────────────────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth',block:'start'}); }
+  });
+});
+</script>
+</body>
+</html>
