@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Abhijith | Unity Game Developer</title>
+<title>Abhijith | Unity Developer &amp; XR Enthusiast</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
 <style>
@@ -1154,7 +1154,7 @@ body::before{
     <div class="hero-label">★ PLAYER ONE ★</div>
     <h1 class="hero-name">ABHI<span>JITH</span></h1>
     <div class="hero-title" id="heroTitle">&nbsp;</div>
-    <p class="hero-tagline">Crafting worlds,<br/>one pixel at a time.</p>
+    <p class="hero-tagline">Building worlds across<br/>Mobile, PC &amp; XR.</p>
     <div class="hero-btns">
       <a href="#projects" class="px-btn">▶ PLAY GAMES</a>
       <a href="#contact"  class="px-btn blue">✉ CONTACT</a>
@@ -1179,7 +1179,7 @@ body::before{
         <div class="char-sprite-area">
           <div class="char-portrait"></div>
           <div class="char-name-plate">ABHIJITH</div>
-          <div class="char-class">CLASS: UNITY DEVELOPER<br/>SPEC: MOBILE / PC / CONSOLE</div>
+          <div class="char-class">CLASS: UNITY DEVELOPER<br/>SPEC: MOBILE / PC / AR-VR</div>
           <div class="char-stats">
             <div class="stat-row"><span class="stat-label">LEVEL</span><span class="stat-val">05+</span></div>
             <div class="stat-row"><span class="stat-label">PLATFORM</span><span class="stat-val">MULTI</span></div>
@@ -1196,23 +1196,24 @@ body::before{
       <div class="reveal d1">
         <h2 class="section-title">Meet the <span>Developer</span></h2>
         <p class="about-desc">
-          Hey! I'm <strong>Abhijith</strong>, a Unity game developer who builds
-          immersive experiences across mobile, PC, and console platforms.
+          Hey! I'm <strong>Abhijith</strong>, a Unity developer who builds
+          immersive experiences across mobile, PC, and AR/VR platforms.
         </p>
         <p class="about-desc">
           I blend clean <strong>C# architecture</strong> with creative design to ship
-          games that feel alive — from tight hyper-casual mobile loops to expansive
-          PC worlds with deep systems.
+          games and apps that feel alive — from tight hyper-casual mobile loops to
+          expansive PC worlds with deep systems.
         </p>
         <p class="about-desc">
-          When I'm not deep in the Unity Editor, I'm sketching the next prototype,
-          exploring new rendering techniques, or rage-quitting my own game during playtests.
+          I'm currently pushing into <strong>XR development</strong> and leveling up my
+          <strong>3D modeling in Blender</strong>, building toward AR/VR roles where
+          gameplay systems meet spatial design.
         </p>
         <div class="about-badges">
           <span class="badge gold">📱 MOBILE</span>
           <span class="badge blue">🖥️ PC / STEAM</span>
-          <span class="badge green">🌐 WEBGL</span>
-          <span class="badge pink">🎮 CONSOLE</span>
+          <span class="badge pink">🕶️ AR / VR</span>
+          <span class="badge green">🧊 3D MODELING</span>
           <span class="badge gold">⚙️ UNITY ENGINE</span>
           <span class="badge blue">✏️ C# SCRIPTING</span>
         </div>
@@ -1271,8 +1272,8 @@ body::before{
         <div class="skill-block-title"><span class="skill-icon">🛠️</span> TOOLS & PIPELINE</div>
         <div class="skill-list">
           <div class="skill-item">
-            <div class="skill-top"><span>Blender (3D)</span><span class="skill-pts">★★★★☆ 80 pts</span></div>
-            <div class="skill-bar"><div class="skill-fill" style="--w:80%"></div></div>
+            <div class="skill-top"><span>Blender (3D Modeling)</span><span class="skill-pts">★★★☆☆ 55 pts</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="--w:55%"></div></div>
           </div>
           <div class="skill-item">
             <div class="skill-top"><span>Git / GitHub</span><span class="skill-pts">★★★★☆ 88 pts</span></div>
@@ -1313,6 +1314,19 @@ body::before{
           <span class="skill-pill">URP / HDRP</span>
         </div>
       </div>
+
+      <!-- Block 4 — XR / AR-VR (in progress) -->
+      <div class="skill-block reveal">
+        <div class="skill-block-title"><span class="skill-icon">🕶️</span> AR / VR (XR) — LEVELING UP</div>
+        <div class="skill-pills">
+          <span class="skill-pill">Unity XR Toolkit</span>
+          <span class="skill-pill">AR Foundation</span>
+          <span class="skill-pill">OpenXR</span>
+          <span class="skill-pill">Meta Quest SDK</span>
+          <span class="skill-pill">ARCore / ARKit</span>
+          <span class="skill-pill">Blender → Unity Pipeline</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1332,6 +1346,7 @@ body::before{
       <button class="filter-btn active" data-f="all">ALL GAMES</button>
       <button class="filter-btn" data-f="mobile">MOBILE</button>
       <button class="filter-btn" data-f="pc">PC</button>
+      <button class="filter-btn" data-f="xr">AR / VR</button>
       <button class="filter-btn" data-f="webgl">WEBGL</button>
     </div>
 
@@ -1526,11 +1541,13 @@ function startHero(){
     'HELLO WORLD!',
     'I MAKE GAMES!',
     'UNITY DEV :)',
+    'XR CURIOUS!',
     'LET\'S BUILD!',
   ];
   const titles = [
     'UNITY GAME DEVELOPER',
     'MOBILE & PC BUILDER',
+    'ASPIRING XR DEV',
     'C# ARCHITECT',
     'WORLD CREATOR',
   ];
@@ -1829,6 +1846,34 @@ const PROJECTS = [
     webglUrl: 'https://itch.io/embed-upload/DUMMY_GAME_ID_2?color=070d1a',
     tech: ['Unity 2022','WebGL','C#','PlayFab','Procedural Gen','Cinemachine'],
   },
+  {
+    // ✏️ EDIT ME: This is a placeholder for your first AR/VR project.
+    // Rename, rewrite, and swap the links once you have something to show —
+    // or delete this whole { ... } block if you don't have one yet.
+    id: 7,
+    title: 'Your XR Project',
+    genre: 'AR / VR EXPERIENCE',
+    platform: 'META QUEST / AR',
+    tags: ['xr'],
+    // 📁 Put your image at: assets/thumbnails/your-xr-project.png
+    thumb: 'assets/thumbnails/your-xr-project.png',
+    thumbEmoji: '🕶️',
+    thumbColor: '#1a0033',
+    isNew: true,
+    rating: '★★★★★',
+    desc: 'Short one-line hook about your AR/VR project goes here.',
+    descFull: `Write 2-4 sentences here describing your AR/VR project: what it is, what problem or experience it creates, and what makes it technically interesting (hand tracking, passthrough AR, spatial UI, etc).`,
+    youtube: '',   // ← paste your YouTube video ID here once you have gameplay footage
+    ytTitle: 'Your XR Project Gameplay',
+    screenshots: [],
+    screenshotCount: 3,
+    downloads: [
+      { label: '🎮 itch.io / Store Link', href: '#', primary: true },
+    ],
+    webgl: false,
+    webglUrl: '',
+    tech: ['Unity XR Toolkit','AR Foundation','C#','Blender'],
+  },
 ];
 
 // Thumb fallback colors map
@@ -1839,6 +1884,7 @@ const FALLBACK_COLORS = {
   '#1a0000':'linear-gradient(135deg,#1a0000,#330000)',
   '#1a1400':'linear-gradient(135deg,#1a1400,#332800)',
   '#0a0014':'linear-gradient(135deg,#0a0014,#001433)',
+  '#1a0033':'linear-gradient(135deg,#1a0033,#33005c)',
 };
 
 // ─────────────────────────────────────────────────
